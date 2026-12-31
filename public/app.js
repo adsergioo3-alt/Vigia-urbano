@@ -95,9 +95,23 @@ function renderList() {
         <div class="meta">${o.address || `${o.latitude.toFixed(5)}, ${o.longitude.toFixed(5)}`}<br>
         ${o.vehicle} · confiança ${Math.round(o.confidence * 100)}% · detectado ${timeAgo(o.firstSeenAt)}${o.detections > 1 ? ` · visto ${o.detections}×` : ''}</div>
         <span class="badge ${o.status}">${STATUS[o.status]}</span>
+        ${o.feedback ? `<span class="badge fb-${o.feedback}">${o.feedback === 'confirmado' ? '✓ confirmado p/ treino' : '✗ falso positivo'}</span>` : ''}
         <div class="actions">${next.map(([s, label]) => `<button data-id="${o.id}" data-status="${s}">${label}</button>`).join('')}</div>
+        <div class="actions feedback">
+          <span class="fb-label">É ${o.label.toLowerCase()} mesmo?</span>
+          <button data-id="${o.id}" data-feedback="confirmado" class="${o.feedback === 'confirmado' ? 'fb-on' : ''}">✓ É</button>
+          <button data-id="${o.id}" data-feedback="falso_positivo" class="${o.feedback === 'falso_positivo' ? 'fb-on' : ''}">✗ Não é</button>
+          ${o.feedback ? `<button data-id="${o.id}" data-feedback="">Desmarcar</button>` : ''}
+        </div>
       </div></article>`;
   }).join('');
+  el.querySelectorAll('button[data-feedback]').forEach(b => b.addEventListener('click', async () => {
+    await fetch(`/api/v1/occurrences/${b.dataset.id}/feedback`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ feedback: b.dataset.feedback || null }),
+    });
+    refresh();
+  }));
   el.querySelectorAll('button[data-status]').forEach(b => b.addEventListener('click', async () => {
     await fetch(`/api/v1/occurrences/${b.dataset.id}`, {
       method: 'PATCH', headers: { 'content-type': 'application/json' },
@@ -115,6 +129,7 @@ function renderStats(stats) {
     [stats.returned, 'voltaram'],
     [stats.totalDetections, 'detecções do veículo'],
     [stats.avgPriorityOpen, 'prioridade média'],
+    [`${(stats.confirmados || 0) + (stats.falsosPositivos || 0)}`, `marcados p/ treino (${stats.confirmados || 0} ✓ · ${stats.falsosPositivos || 0} ✗)`],
   ];
   document.getElementById('stats').innerHTML =
     cards.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -123,7 +138,8 @@ function renderStats(stats) {
 async function refresh() {
   const classe = document.getElementById('filterClass').value;
   const status = document.getElementById('filterStatus').value;
-  const qs = new URLSearchParams({ ...(classe && { classe }), ...(status && { status }) });
+  const feedback = document.getElementById('filterFeedback').value;
+  const qs = new URLSearchParams({ ...(classe && { classe }), ...(status && { status }), ...(feedback && { feedback }) });
   const [occRes, statsRes] = await Promise.all([
     fetch(`/api/v1/occurrences?${qs}`).then(r => r.json()),
     fetch('/api/v1/stats').then(r => r.json()),
@@ -136,6 +152,7 @@ async function refresh() {
 
 document.getElementById('filterClass').addEventListener('change', refresh);
 document.getElementById('filterStatus').addEventListener('change', refresh);
+document.getElementById('filterFeedback').addEventListener('change', refresh);
 
 document.getElementById('simulateBtn').addEventListener('click', async (e) => {
   const btn = e.currentTarget;

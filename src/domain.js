@@ -9,6 +9,8 @@ const CLASSES = {
 };
 const STATUSES = ['novo', 'em_atendimento', 'resolvido', 'voltou'];
 const STATUS_LABELS = { novo: 'Novo', em_atendimento: 'Em atendimento', resolvido: 'Resolvido', voltou: 'Voltou' };
+/** Feedback de treinamento: humano confirma se a detecção era real. */
+const FEEDBACKS = ['confirmado', 'falso_positivo'];
 
 function haversineMeters(aLat, aLng, bLat, bLng) {
   const R = 6371000;
@@ -44,4 +46,4 @@ function validateDetection(body) {
   return errors;
 }
 
-module.exports = { CLASSES, STATUSES, STATUS_LABELS, haversineMeters, priorityScore, validateDetection };
+module.exports = { CLASSES, STATUSES, STATUS_LABELS, FEEDBACKS, haversineMeters, priorityScore, validateDetection };

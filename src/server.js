@@ -6,6 +6,8 @@
  *   GET  /api/v1/occurrences         lista (?classe=&status=)
  *   GET  /api/v1/occurrences/:id     detalhe
  *   PATCH /api/v1/occurrences/:id    muda status { status }
+ *   PATCH /api/v1/occurrences/:id/feedback  feedback de treino { feedback: 'confirmado'|'falso_positivo'|null }
+ *   GET  /api/v1/feedback/export     ocorrências marcadas (material de retreino)
  *   GET  /api/v1/stats               estatísticas
  *   POST /api/v1/simulate            roda o simulador de veículo (demonstração)
  *   GET  /api/v1/health
@@ -17,7 +19,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Store } = require('./store');
-const { CLASSES, STATUSES, validateDetection } = require('./domain');
+const { CLASSES, STATUSES, FEEDBACKS, validateDetection } = require('./domain');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -53,11 +55,11 @@ function createServer({ store = new Store(), deviceKey = process.env.DEVICE_KEY 
       }
 
       if (p === '/api/v1/health') {
-        return sendJson(res, 200, { ok: true, app: 'vigia-urbana', version: '0.1.1', classes: Object.keys(CLASSES), statuses: STATUSES, deviceKeyRequired: !!deviceKey });
+        return sendJson(res, 200, { ok: true, app: 'vigia-urbana', version: '0.1.2', classes: Object.keys(CLASSES), statuses: STATUSES, feedbacks: FEEDBACKS, deviceKeyRequired: !!deviceKey });
       }
 
       if (p === '/api/v1/config' && req.method === 'GET') {
-        return sendJson(res, 200, { app: 'vigia-urbana', version: '0.1.1', classes: CLASSES, statuses: STATUSES, deviceKeyRequired: !!deviceKey, storage: 'memory-test' });
+        return sendJson(res, 200, { app: 'vigia-urbana', version: '0.1.2', classes: CLASSES, statuses: STATUSES, feedbacks: FEEDBACKS, deviceKeyRequired: !!deviceKey, storage: 'memory-test' });
       }
 
       if (p === '/api/v1/detections' && req.method === 'POST') {
@@ -82,7 +84,23 @@ function createServer({ store = new Store(), deviceKey = process.env.DEVICE_KEY 
       }
 
       if (p === '/api/v1/occurrences' && req.method === 'GET') {
-        return sendJson(res, 200, { occurrences: store.list({ classe: url.searchParams.get('classe') || undefined, status: url.searchParams.get('status') || undefined }) });
+        return sendJson(res, 200, { occurrences: store.list({ classe: url.searchParams.get('classe') || undefined, status: url.searchParams.get('status') || undefined, feedback: url.searchParams.get('feedback') || undefined }) });
+      }
+
+      const fbMatch = p.match(/^\/api\/v1\/occurrences\/([\w-]+)\/feedback$/);
+      if (fbMatch && req.method === 'PATCH') {
+        const body = await readBody(req);
+        if (body.feedback !== null && !FEEDBACKS.includes(body.feedback)) {
+          return sendJson(res, 400, { error: { code: 'invalid_feedback', message: `feedback deve ser um de: ${FEEDBACKS.join(', ')} ou null` } });
+        }
+        const occ = store.setFeedback(fbMatch[1], body.feedback, body.by || 'painel');
+        return occ ? sendJson(res, 200, { occurrence: occ })
+                   : sendJson(res, 404, { error: { code: 'not_found', message: 'Ocorrência não encontrada.' } });
+      }
+
+      if (p === '/api/v1/feedback/export' && req.method === 'GET') {
+        const items = store.feedbackExport();
+        return sendJson(res, 200, { exportedAt: new Date().toISOString(), total: items.length, occurrences: items });
       }
 
       const occMatch = p.match(/^\/api\/v1\/occurrences\/([\w-]+)$/);

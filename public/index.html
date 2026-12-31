@@ -54,6 +54,12 @@
           <option value="resolvido">Resolvido</option>
           <option value="voltou">Voltou</option>
         </select>
+        <select id="filterFeedback">
+          <option value="">Treino: todos</option>
+          <option value="sem_feedback">Sem marcar</option>
+          <option value="confirmado">✓ Confirmados</option>
+          <option value="falso_positivo">✗ Falsos positivos</option>
+        </select>
       </div>
     </div>
     <div id="list" class="list"></div>
@@ -61,7 +67,7 @@
 </main>
 
 <footer>
-  Vigia Urbana v0.1.1 · Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Leaflet (open source)
+  Vigia Urbana v0.1.2 · Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Leaflet (open source)
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

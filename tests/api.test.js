@@ -123,3 +123,42 @@ test('simulador enche o painel via API', async () => {
   assert.equal(body.simulated, 8);
   assert.ok(body.stats.total >= 8);
 });
+
+test('feedback de treino: marcar, filtrar, stats, exportar e desmarcar', async () => {
+  const list = await fetch(base + '/api/v1/occurrences?classe=buraco').then(x => x.json());
+  const id = list.occurrences[0].id;
+  const fb = (feedback) => fetch(`${base}/api/v1/occurrences/${id}/feedback`, {
+    method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feedback }),
+  });
+
+  // inválido e inexistente
+  assert.equal((await fb('talvez')).status, 400);
+  const missing = await fetch(`${base}/api/v1/occurrences/occ_9999/feedback`, {
+    method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feedback: 'confirmado' }),
+  });
+  assert.equal(missing.status, 404);
+
+  // marca falso positivo: sai da fila aberta, continua visível com filtro
+  const marked = await fb('falso_positivo').then(x => x.json());
+  assert.equal(marked.occurrence.feedback, 'falso_positivo');
+  assert.ok(marked.occurrence.history.some(h => h.event === 'feedback:falso_positivo'));
+  const stats1 = await fetch(base + '/api/v1/stats').then(x => x.json());
+  assert.equal(stats1.stats.falsosPositivos, 1);
+  assert.ok(stats1.stats.semFeedback >= 1);
+  const filtered = await fetch(base + '/api/v1/occurrences?feedback=falso_positivo').then(x => x.json());
+  assert.equal(filtered.occurrences.length, 1);
+  const sem = await fetch(base + '/api/v1/occurrences?feedback=sem_feedback').then(x => x.json());
+  assert.ok(sem.occurrences.every(o => !o.feedback));
+
+  // export traz só as marcadas
+  const exp = await fetch(base + '/api/v1/feedback/export').then(x => x.json());
+  assert.equal(exp.total, 1);
+  assert.equal(exp.occurrences[0].id, id);
+
+  // troca para confirmado e depois desmarca
+  assert.equal((await fb('confirmado').then(x => x.json())).occurrence.feedback, 'confirmado');
+  const stats2 = await fetch(base + '/api/v1/stats').then(x => x.json());
+  assert.equal(stats2.stats.confirmados, 1);
+  assert.equal(stats2.stats.falsosPositivos, 0);
+  assert.equal((await fb(null).then(x => x.json())).occurrence.feedback, null);
+});

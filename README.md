@@ -1,4 +1,4 @@
-# Vigia Urbana v0.1.1
+# Vigia Urbana v0.1.2
 
 Sistema original de zeladoria inteligente: uma câmera com IA vai num veículo que
 **já circula todo dia** (viatura de ronda, caminhão de coleta, frota). Enquanto o

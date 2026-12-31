@@ -46,6 +46,7 @@ class Store {
       vehicle: det.vehicle || 'desconhecido',
       address: det.address || null,
       status: 'novo',
+      feedback: null,
       detections: 1,
       firstSeenAt: det.capturedAt || now.toISOString(),
       lastSeenAt: now.toISOString(),
@@ -59,10 +60,12 @@ class Store {
     return { ...occ, priority: priorityScore(occ) };
   }
 
-  list({ classe, status } = {}) {
+  list({ classe, status, feedback } = {}) {
     let items = [...this.occurrences.values()];
     if (classe) items = items.filter((o) => o.classe === classe);
     if (status) items = items.filter((o) => o.status === status);
+    if (feedback === 'sem_feedback') items = items.filter((o) => !o.feedback);
+    else if (feedback) items = items.filter((o) => o.feedback === feedback);
     return items
       .map((o) => this.present(o))
       .sort((a, b) => b.priority - a.priority || new Date(b.lastSeenAt) - new Date(a.lastSeenAt));
@@ -81,6 +84,21 @@ class Store {
     return this.present(occ);
   }
 
+  setFeedback(id, feedback, by = 'painel') {
+    const occ = this.occurrences.get(id);
+    if (!occ) return null;
+    occ.feedback = feedback;
+    occ.history.push({ at: new Date().toISOString(), event: `feedback:${feedback || 'limpo'}`, by });
+    return this.present(occ);
+  }
+
+  /** Ocorrências marcadas para retreino (com foto), para exportação. */
+  feedbackExport() {
+    return [...this.occurrences.values()]
+      .filter((o) => o.feedback)
+      .map((o) => this.present(o));
+  }
+
   stats() {
     const all = [...this.occurrences.values()];
     const byClass = {}, byStatus = {};
@@ -88,7 +106,7 @@ class Store {
       byClass[o.classe] = (byClass[o.classe] || 0) + 1;
       byStatus[o.status] = (byStatus[o.status] || 0) + 1;
     }
-    const open = all.filter((o) => o.status !== 'resolvido');
+    const open = all.filter((o) => o.status !== 'resolvido' && o.feedback !== 'falso_positivo');
     return {
       total: all.length,
       open: open.length,
@@ -96,6 +114,9 @@ class Store {
       returned: byStatus.voltou || 0,
       totalDetections: all.reduce((s, o) => s + o.detections, 0),
       byClass, byStatus,
+      confirmados: all.filter((o) => o.feedback === 'confirmado').length,
+      falsosPositivos: all.filter((o) => o.feedback === 'falso_positivo').length,
+      semFeedback: all.filter((o) => !o.feedback).length,
       avgPriorityOpen: open.length
         ? Math.round((open.reduce((s, o) => s + priorityScore(o), 0) / open.length) * 10) / 10
         : 0,

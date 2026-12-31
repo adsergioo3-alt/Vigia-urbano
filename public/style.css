@@ -52,3 +52,9 @@ select { background: #0f1c28; color: #e8eef4; border: 1px solid #2b465e; border-
 footer { padding: 4px 22px 20px; color: #6f879c; font-size: 12px; }
 footer a { color: #9db4c6; }
 .pin-dot { border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.55); }
+
+.badge.fb-confirmado { background: #17452a; color: #8ce0ab; margin-left: 6px; }
+.badge.fb-falso_positivo { background: #3a3f46; color: #c9d1d9; margin-left: 6px; }
+.actions.feedback { align-items: center; border-top: 1px dashed #22384c; padding-top: 8px; }
+.fb-label { color: #9db4c6; font-size: 12px; }
+.actions button.fb-on { background: #f76b15; color: #fff; border-color: #f76b15; font-weight: 700; }
