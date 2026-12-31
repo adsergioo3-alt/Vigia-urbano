@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: vigia-urbana
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEVICE_KEY
+        sync: false

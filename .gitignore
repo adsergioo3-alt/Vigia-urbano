@@ -1,0 +1,12 @@
+node_modules/
+.env
+.venv/
+data/
+runs/
+exemplos/
+models/*.pt
+models/*.onnx
+yolo11n.pt
+*.log
+print-*.png
+__pycache__/

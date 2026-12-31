@@ -1,0 +1,1 @@
+{"description":"Vigia Urbana — detecção de problemas urbanos por câmera em veículo, com foto, geolocalização e painel.","engines":{"node":">=18"},"name":"vigia-urbana","private":true,"scripts":{"simulate":"node src/simulator.js","start":"node src/server.js","test":"node --test tests/*.test.js"},"type":"commonjs","version":"0.1.1"}

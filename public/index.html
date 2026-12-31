@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigia Urbana — Painel de ocorrências</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">👁️</div>
+    <div>
+      <h1>Vigia Urbana</h1>
+      <p>Câmera no veículo que já circula · foto → IA → painel</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <div id="timer" class="timer" hidden>⏱ <span id="timerValue">0,0s</span></div>
+    <button id="simulateBtn" class="primary">▶ Simular veículo</button>
+  </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<main>
+  <section class="map-card">
+    <div class="card-head">
+      <h2>Mapa de ocorrências — Cascavel/PR</h2>
+      <span id="mapNote" class="note"></span>
+    </div>
+    <div id="map"></div>
+    <div id="mapFallback" hidden></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="list-card">
+    <div class="card-head">
+      <h2>Ocorrências</h2>
+      <div class="filters">
+        <select id="filterClass">
+          <option value="">Todas as classes</option>
+          <option value="buraco">🕳️ Buraco</option>
+          <option value="entulho">🧱 Entulho</option>
+          <option value="mato_alto">🌿 Mato alto</option>
+          <option value="sinalizacao">🚸 Sinalização apagada</option>
+          <option value="pessoa_restrita">🚨 Pessoa em área restrita</option>
+        </select>
+        <select id="filterStatus">
+          <option value="">Todos os status</option>
+          <option value="novo">Novo</option>
+          <option value="em_atendimento">Em atendimento</option>
+          <option value="resolvido">Resolvido</option>
+          <option value="voltou">Voltou</option>
+        </select>
+      </div>
+    </div>
+    <div id="list" class="list"></div>
+  </section>
+</main>
+
+<footer>
+  Vigia Urbana v0.1.1 · Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Leaflet (open source)
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
